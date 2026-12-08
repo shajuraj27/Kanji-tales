@@ -1,0 +1,57 @@
+{
+  "expo": {
+    "name": "Kanji Tales",
+    "slug": "kanji-tales",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.kanjitales.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#F3ECDF",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.kanjitales.app"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "bundler": "metro",
+      "name": "Kanji Tales",
+      "backgroundColor": "#F3ECDF",
+      "themeColor": "#F3ECDF"
+    },
+    "plugins": [
+      [
+        "expo-router",
+        {
+          "asyncRoutes": false
+        }
+      ],
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "backgroundColor": "#F3ECDF",
+          "dark": {
+            "backgroundColor": "#1C1916"
+          }
+        }
+      ]
+    ],
+    "scheme": "kanjitales",
+    "backgroundColor": "#F3ECDF",
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}
