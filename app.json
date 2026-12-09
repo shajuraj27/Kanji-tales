@@ -52,7 +52,7 @@
     "backgroundColor": "#F3ECDF",
     "experiments": {
       "typedRoutes": false,
-      "baseUrl": "/kanji-tales"
+      "baseUrl": "/Kanji-tales"
     }
   }
 }
