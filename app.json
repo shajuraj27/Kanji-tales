@@ -51,7 +51,8 @@
     "scheme": "kanjitales",
     "backgroundColor": "#F3ECDF",
     "experiments": {
-      "typedRoutes": false
+      "typedRoutes": false,
+      "baseUrl": "/kanji-tales"
     }
   }
 }
