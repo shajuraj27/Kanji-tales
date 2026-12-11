@@ -26,6 +26,18 @@ export function speakJa(text: string, rate = 0.9, onDone?: () => void) {
   });
 }
 
+let jaVoice: Promise<boolean> | null = null;
+/** Whether this device has a Japanese voice (listening questions are skipped without one) */
+export function hasJapaneseVoice(): Promise<boolean> {
+  jaVoice ||= Speech.getAvailableVoicesAsync()
+    .then((vs) => {
+      if (!vs.length) jaVoice = null; // browsers load voices late: ask again next time
+      return vs.some((v) => (v.language || '').toLowerCase().replace('_', '-').startsWith('ja'));
+    })
+    .catch(() => false);
+  return jaVoice;
+}
+
 export function stopSpeech() {
   current = null;
   Speech.stop();

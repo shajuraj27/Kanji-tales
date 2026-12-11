@@ -22,6 +22,7 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen name="index" options={{ title: 'Stories', tabBarIcon: (o) => <Glyph ch="読" {...o} /> }} />
+      <Tabs.Screen name="dojo" options={{ title: 'Dojo', tabBarIcon: (o) => <Glyph ch="道" {...o} /> }} />
       <Tabs.Screen name="kanji" options={{ title: 'Kanji', tabBarIcon: (o) => <Glyph ch="字" {...o} /> }} />
       <Tabs.Screen name="practice" options={{ title: 'Practice', tabBarIcon: (o) => <Glyph ch="練" {...o} /> }} />
       <Tabs.Screen name="me" options={{ title: 'Me', tabBarIcon: (o) => <Glyph ch="私" {...o} /> }} />

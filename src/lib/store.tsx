@@ -22,6 +22,26 @@ export type Progress = {
   today: { date: string; reviews: number; written: number };
   xp: number;
   written: Record<string, number>; // kanji -> successful writes
+  dojo: DojoProgress;
+};
+
+/** Dojo (game mode) progress: kept apart from the story chapters and their review deck */
+export type DojoProgress = {
+  stages: Record<number, { stars: number; at: number }>;
+  bosses: Record<number, { best: number; at: number }>; // section id -> best accuracy % when passed
+  cards: Record<string, Card>; // 'w123' (word id) or 'k日' (kanji)
+  xp: number;
+  best: { time: number; match: number };
+  today: { date: string; answered: number };
+};
+
+const EMPTY_DOJO: DojoProgress = {
+  stages: {},
+  bosses: {},
+  cards: {},
+  xp: 0,
+  best: { time: 0, match: 0 },
+  today: { date: '', answered: 0 },
 };
 
 const DEFAULT_SETTINGS: Settings = {
@@ -42,6 +62,7 @@ const EMPTY: Progress = {
   today: { date: '', reviews: 0, written: 0 },
   xp: 0,
   written: {},
+  dojo: EMPTY_DOJO,
 };
 
 const KEY = 'kanji-tales/v1';
@@ -74,6 +95,11 @@ type Store = {
   isUnlocked: (id: number) => boolean;
   dueKanji: () => string[];
   resetAll: () => void;
+  dojoFinishStage: (id: number, stars: number, results: Record<string, boolean>, xp: number) => void;
+  dojoFinishBoss: (section: number, pct: number, results: Record<string, boolean>, xp: number) => void;
+  dojoAnswer: (key: string, ok: boolean, xp: number) => void;
+  dojoArcade: (mode: 'time' | 'match', score: number) => void;
+  dojoDue: () => string[];
 };
 
 const Ctx = createContext<Store | null>(null);
@@ -90,7 +116,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (raw) {
           const data = JSON.parse(raw);
           setSettingsState({ ...DEFAULT_SETTINGS, ...(data.settings || {}) });
-          setProgress({ ...EMPTY, ...(data.progress || {}) });
+          const saved = data.progress || {};
+          setProgress({ ...EMPTY, ...saved, dojo: { ...EMPTY_DOJO, ...(saved.dojo || {}) } });
         }
       })
       .catch(() => {})
@@ -179,14 +206,100 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       .map(([k]) => k);
   }, [progress.cards]);
 
+  /** Grade every item seen in a stage / boss round and add new ones to the Dojo deck */
+  const gradeAll = (d: DojoProgress, results: Record<string, boolean>) => {
+    const cards = { ...d.cards };
+    for (const [key, ok] of Object.entries(results)) cards[key] = review(cards[key] || newCard(), ok ? 'good' : 'again');
+    return cards;
+  };
+
+  const dojoDay = (d: DojoProgress, n: number): DojoProgress['today'] => {
+    const t = todayStr();
+    return d.today.date === t ? { date: t, answered: d.today.answered + n } : { date: t, answered: n };
+  };
+
+  const dojoFinishStage = useCallback((id: number, stars: number, results: Record<string, boolean>, xp: number) => {
+    setProgress((p0) => {
+      const p = bumpDay(p0);
+      const d = p.dojo;
+      const prev = d.stages[id]?.stars || 0;
+      return {
+        ...p,
+        dojo: {
+          ...d,
+          cards: gradeAll(d, results),
+          stages: { ...d.stages, [id]: { stars: Math.max(prev, stars), at: Date.now() } },
+          xp: d.xp + xp,
+          today: dojoDay(d, Object.keys(results).length),
+        },
+      };
+    });
+  }, []);
+
+  const dojoFinishBoss = useCallback((section: number, pct: number, results: Record<string, boolean>, xp: number) => {
+    setProgress((p0) => {
+      const p = bumpDay(p0);
+      const d = p.dojo;
+      const prev = d.bosses[section]?.best || 0;
+      return {
+        ...p,
+        dojo: {
+          ...d,
+          cards: gradeAll(d, results),
+          bosses: { ...d.bosses, [section]: { best: Math.max(prev, pct), at: Date.now() } },
+          xp: d.xp + xp,
+          today: dojoDay(d, Object.keys(results).length),
+        },
+      };
+    });
+  }, []);
+
+  const dojoAnswer = useCallback((key: string, ok: boolean, xp: number) => {
+    setProgress((p0) => {
+      const p = bumpDay(p0);
+      const d = p.dojo;
+      return {
+        ...p,
+        dojo: {
+          ...d,
+          cards: { ...d.cards, [key]: review(d.cards[key] || newCard(), ok ? 'good' : 'again') },
+          xp: d.xp + xp,
+          today: dojoDay(d, 1),
+        },
+      };
+    });
+  }, []);
+
+  const dojoArcade = useCallback((mode: 'time' | 'match', score: number) => {
+    setProgress((p0) => {
+      const p = bumpDay(p0);
+      const d = p.dojo;
+      return { ...p, dojo: { ...d, xp: d.xp + Math.round(score / 2), best: { ...d.best, [mode]: Math.max(d.best[mode], score) } } };
+    });
+  }, []);
+
+  const dojoDue = useCallback(() => {
+    const now = Date.now();
+    return Object.entries(progress.dojo.cards)
+      .filter(([, c]) => c.due <= now)
+      .sort((a, b) => a[1].due - b[1].due)
+      .map(([k]) => k);
+  }, [progress.dojo.cards]);
+
   const resetAll = useCallback(() => {
     setProgress(EMPTY);
     setSettingsState(DEFAULT_SETTINGS);
   }, []);
 
   const value = useMemo(
-    () => ({ ready, settings, progress, setSettings, completeChapter, setReadTo, grade, addCards, recordWrite, isUnlocked, dueKanji, resetAll }),
-    [ready, settings, progress, setSettings, completeChapter, setReadTo, grade, addCards, recordWrite, isUnlocked, dueKanji, resetAll],
+    () => ({
+      ready, settings, progress, setSettings, completeChapter, setReadTo, grade, addCards, recordWrite, isUnlocked, dueKanji, resetAll,
+      dojoFinishStage, dojoFinishBoss, dojoAnswer, dojoArcade, dojoDue,
+    }),
+    [
+      ready, settings, progress, setSettings, completeChapter, setReadTo, grade, addCards, recordWrite, isUnlocked, dueKanji, resetAll,
+      dojoFinishStage, dojoFinishBoss, dojoAnswer, dojoArcade, dojoDue,
+    ],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

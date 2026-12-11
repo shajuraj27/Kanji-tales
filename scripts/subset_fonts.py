@@ -3,8 +3,7 @@
 import glob, json, os, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 chars = set()
-for f in ("kanji.json", "words.json", "stories.json", "chapters.json"):
-    p = os.path.join(ROOT, "src/data", f)
+for p in [os.path.join(ROOT, "src/data", f) for f in ("kanji.json", "words.json", "stories.json", "chapters.json")] + glob.glob(os.path.join(ROOT, "src/data/dojo/*.json")):
     if os.path.exists(p):
         chars |= set(open(p, encoding="utf-8").read())
 for f in glob.glob(os.path.join(ROOT, "stories/*.md")) + glob.glob(os.path.join(ROOT, "src/**/*.tsx"), recursive=True) + glob.glob(os.path.join(ROOT, "src/**/*.ts"), recursive=True):

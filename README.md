@@ -33,8 +33,24 @@ npx expo start
 | Quizzes: daily review (SRS), meaning, kanji-from-meaning, word reading, on/kun sorter, kanji builder | `src/app/quiz.tsx`, `src/lib/srs.ts` |
 | Kanji browser with search & mastery colours | `src/app/(tabs)/kanji.tsx` |
 | Progress, ranks, Hoshimachi restoration map, settings (paper / night theme, text size, etc.) | `src/app/(tabs)/me.tsx` |
+| **Dojo** (道場): a separate word-and-kanji game for N5 → N1, see below | `src/app/(tabs)/dojo.tsx`, `src/app/dojo/` |
 
 Progress is saved on the device (AsyncStorage / localStorage).
+
+### Dojo mode
+
+A game mode for vocabulary and kanji, separate from the stories, covering all JLPT levels (N5 → N1:
+2,211 kanji, 7,680 words, 960 stages).
+
+- **Stages** of about 8 words (plus the kanji they introduce) along a winding path. Each stage is
+  **flashcards** first, then a **challenge** with 3 hearts and combo XP, scored with 1–3 stars.
+- Question types: meaning, reading, pick-the-word, listening, **fill the blank in a real sentence**,
+  **build the reading from kana tiles**, kanji meaning, kanji from meaning, **complete the word**, and matching boards.
+  Distractors are look-alikes, filtered so that only one option is ever right.
+- Every 8 stages a **gate keeper** (20 timed questions, 70% to pass) opens the next section.
+- **Daily training** brings back due words and kanji with spaced repetition; **Time attack** and
+  **Match rush** are score-chasing arcade rounds over everything learned.
+- Martial-arts ranks from 10th kyū to dan grades.
 
 ## Content pipeline
 
@@ -44,10 +60,14 @@ scripts/build_data.py       -> src/data/{kanji,words,strokes,chapters}.json
                                (also aligns every word's reading to each kanji: on / kun / special)
 stories/chNN.md             story chapters in a simple markup: [先生|せんせい]
 scripts/compile_stories.py  -> validates + compiles src/data/stories.json
+scripts/build_dojo.py       -> src/data/dojo/{stages,kanji,sents-n1..n5}.json  (Dojo mode)
 scripts/subset_fonts.py     -> trims the Japanese fonts to the characters actually used
 ```
 
-Run everything with `npm run data` (needs Python 3 and `pip install fonttools`).
+Run everything with `npm run data` (needs Python 3 and `pip install fonttools pykakasi`).
+The Dojo also needs the Tanaka example sentences in `data/raw/examples.utf.gz`
+(from the Tatoeba / Tanaka Corpus download). Each level's sentences are a separate file, loaded only
+when that level is played.
 
 The story compiler enforces the graded-reader rules. It rejects a chapter that uses a kanji you have not learned yet,
 a reading that doesn't fit the kanji, or a new kanji used fewer than twice. It warns when a new kanji
@@ -65,6 +85,7 @@ See `stories/STORY_BIBLE.md` for the world, characters and arc plan.
 - Kanji data: KANJIDIC2 © EDRDG (CC BY-SA 4.0), via davidluzgouveia/kanji-data (MIT).
 - Stroke order: KanjiVG © Ulrich Apel (CC BY-SA 3.0).
 - JLPT vocabulary: jamsinclair/open-anki-jlpt-decks (based on Jonathan Waller's JLPT lists, CC BY).
+- Dojo example sentences: Tanaka Corpus via Tatoeba (CC BY 2.0 FR).
 - Fonts: Shippori Mincho, Klee One, EB Garamond, Cormorant Garamond (SIL Open Font License).
 - Stories, characters and app code are original to this project.
 

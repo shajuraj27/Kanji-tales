@@ -106,7 +106,7 @@ export default function MeScreen() {
 
       <Rule style={{ marginTop: 26 }} />
       <T v="caption">
-        Kanji data: KANJIDIC2 (EDRDG, CC BY-SA 4.0) via kanji-data. Stroke order: KanjiVG by Ulrich Apel (CC BY-SA 3.0). JLPT vocabulary: open-anki-jlpt-decks (based on Tanos lists). Fonts: Shippori Mincho, Klee One, EB Garamond, Cormorant Garamond (SIL OFL). Stories are original.
+        Kanji data: KANJIDIC2 (EDRDG, CC BY-SA 4.0) via kanji-data. Stroke order: KanjiVG by Ulrich Apel (CC BY-SA 3.0). JLPT vocabulary: open-anki-jlpt-decks (based on Tanos lists). Dojo example sentences: Tanaka Corpus via Tatoeba (CC BY 2.0 FR). Fonts: Shippori Mincho, Klee One, EB Garamond, Cormorant Garamond (SIL OFL). Stories are original.
       </T>
       <Pressable onPress={confirmReset} style={{ marginTop: 18, alignSelf: 'flex-start' }}>
         <Text style={{ fontFamily: fonts.body, color: p.danger, fontSize: 14 }}>Reset all progress</Text>
